@@ -70,7 +70,7 @@ export function BlogMagazineCard({
         className={`blog-magazine-card blog-magazine-card--hero blog-magazine-card--${accent}`}
       >
         <div className="blog-magazine-card__media blog-magazine-card__media--tall">
-          <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} />
+          <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} index={index} />
           <div className="blog-magazine-card__overlay">
             <CategoryTag label={label} accent={accent} />
             <h2 className="blog-magazine-card__title blog-magazine-card__title--overlay">
@@ -88,17 +88,22 @@ export function BlogMagazineCard({
     return (
       <Link
         to={`/blogs/${post.slug}`}
-        className={`blog-magazine-card blog-magazine-card--accent blog-magazine-card--${accent}`}
+        className={`blog-magazine-card blog-magazine-card--accent blog-magazine-card--accent-visual blog-magazine-card--${accent}`}
       >
-        <span className="blog-magazine-card__tag blog-magazine-card__tag--on-dark">{label}</span>
-        <h2 className="blog-magazine-card__title blog-magazine-card__title--quote">{post.title}</h2>
-        {post.excerpt && (
-          <p className="blog-magazine-card__excerpt blog-magazine-card__excerpt--light">
-            {post.excerpt}
-          </p>
-        )}
-        <span className="blog-magazine-card__btn">Read article</span>
-        {date && <time className="blog-magazine-card__date">{date}</time>}
+        <div className="blog-magazine-card__media blog-magazine-card__media--accent">
+          <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} index={index} />
+          <div className="blog-magazine-card__overlay blog-magazine-card__overlay--accent">
+            <span className="blog-magazine-card__tag blog-magazine-card__tag--on-dark">{label}</span>
+            <h2 className="blog-magazine-card__title blog-magazine-card__title--quote">{post.title}</h2>
+            {post.excerpt && (
+              <p className="blog-magazine-card__excerpt blog-magazine-card__excerpt--light">
+                {post.excerpt}
+              </p>
+            )}
+            <span className="blog-magazine-card__btn">Read article</span>
+            {date && <time className="blog-magazine-card__date">{date}</time>}
+          </div>
+        </div>
       </Link>
     );
   }
@@ -110,7 +115,7 @@ export function BlogMagazineCard({
         className={`blog-magazine-card blog-magazine-card--trending blog-magazine-card--${accent}`}
       >
         <div className="blog-magazine-card__media">
-          <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} />
+          <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} index={index} />
         </div>
         <CategoryTag label={label} accent={accent} trending />
         <h2 className="blog-magazine-card__title">{post.title}</h2>
@@ -125,7 +130,7 @@ export function BlogMagazineCard({
       className={`blog-magazine-card blog-magazine-card--standard blog-magazine-card--${accent}`}
     >
       <div className="blog-magazine-card__media">
-        <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} />
+        <BlogCardCover slug={post.slug} coverUrl={post.cover_image_url} index={index} />
       </div>
       <CategoryTag label={label} accent={accent} />
       <h2 className="blog-magazine-card__title">{post.title}</h2>

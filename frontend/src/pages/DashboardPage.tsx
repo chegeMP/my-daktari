@@ -9,6 +9,7 @@ import { Skeleton } from "../components/Skeleton";
 import { StatCard } from "../components/StatCard";
 import { useAuth } from "../context/AuthContext";
 import { useDisplayName } from "../context/ProfileContext";
+import { useTodayNutrition } from "../context/TodayNutritionContext";
 import { api } from "../lib/api";
 import { FoodGallery } from "../components/FoodGallery";
 import { ImageMosaic } from "../components/ImageMosaic";
@@ -21,7 +22,7 @@ import {
   IMAGES,
   mealImageUrl,
 } from "../lib/images";
-import type { Meal, TodayNutritionSummary } from "../types";
+import type { Meal } from "../types";
 
 type LoggedMealFlash = {
   name: string;
@@ -43,39 +44,13 @@ export function DashboardPage() {
     const s = location.state as { mealLogged?: LoggedMealFlash } | null;
     return s?.mealLogged ?? null;
   });
-  const [summary, setSummary] = useState<TodayNutritionSummary | null>(null);
+  const { summary, loading: loadingSummary, error: summaryError } = useTodayNutrition();
   const [meals, setMeals] = useState<Meal[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loadingSummary, setLoadingSummary] = useState(true);
   const [loadingMeals, setLoadingMeals] = useState(true);
 
   useEffect(() => {
     if (!accessToken) return;
-    setError(null);
-    setLoadingSummary(true);
     setLoadingMeals(true);
-
-    api
-      .todayNutrition(accessToken)
-      .then((s) => setSummary(s))
-      .catch((e) => {
-        const msg = e instanceof Error ? e.message : "Failed to load";
-        if (msg.includes("token") || msg.includes("401")) {
-          setError(`${msg} Try signing out and signing in again.`);
-        } else if (
-          msg.toLowerCase().includes("not found") ||
-          msg.toLowerCase().includes("network") ||
-          msg.toLowerCase().includes("fetch") ||
-          msg.toLowerCase().includes("failed to fetch")
-        ) {
-          setError(
-            "Cannot reach the API. In the project folder run: .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001",
-          );
-        } else {
-          setError(msg);
-        }
-      })
-      .finally(() => setLoadingSummary(false));
 
     api
       .listMeals(accessToken, todayIsoDate())
@@ -83,6 +58,24 @@ export function DashboardPage() {
       .catch(() => setMeals([]))
       .finally(() => setLoadingMeals(false));
   }, [accessToken]);
+
+  const error = summaryError
+    ? (() => {
+        const msg = summaryError;
+        if (msg.includes("token") || msg.includes("401")) {
+          return `${msg} Try signing out and signing in again.`;
+        }
+        if (
+          msg.toLowerCase().includes("not found") ||
+          msg.toLowerCase().includes("network") ||
+          msg.toLowerCase().includes("fetch") ||
+          msg.toLowerCase().includes("failed to fetch")
+        ) {
+          return "Cannot reach the API. In the project folder run: .venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8001";
+        }
+        return msg;
+      })()
+    : null;
 
   if (error) {
     return (

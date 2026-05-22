@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { AppImage } from "../components/AppImage";
 import { EmptyState } from "../components/EmptyState";
 import { PageHero } from "../components/PageHero";
+import { Skeleton } from "../components/Skeleton";
 import { useAuth } from "../context/AuthContext";
+import { useTodayNutrition } from "../context/TodayNutritionContext";
 import { api } from "../lib/api";
 import { FoodGallery } from "../components/FoodGallery";
 import { FOOD_GALLERY, IMAGES, mealImageUrl } from "../lib/images";
@@ -10,7 +12,9 @@ import type { Meal } from "../types";
 
 export function MealsPage() {
   const { accessToken } = useAuth();
+  const { invalidateTodaySummary } = useTodayNutrition();
   const [meals, setMeals] = useState<Meal[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Meal | null>(null);
@@ -20,10 +24,14 @@ export function MealsPage() {
 
   async function load() {
     if (!accessToken) return;
+    setLoading(true);
+    setError(null);
     try {
       setMeals(await api.listMeals(accessToken));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load meals");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -44,6 +52,7 @@ export function MealsPage() {
   async function remove(id: string) {
     if (!accessToken || !confirm("Delete this meal?")) return;
     await api.deleteMeal(accessToken, id);
+    invalidateTodaySummary();
     setMeals((prev) => prev.filter((m) => m.id !== id));
     if (editing?.id === id) setEditing(null);
   }
@@ -65,6 +74,7 @@ export function MealsPage() {
         calories: cal,
       });
       setMeals((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+      invalidateTodaySummary();
       setEditing(null);
     } catch (e) {
       alert(e instanceof Error ? e.message : "Save failed");
@@ -108,7 +118,20 @@ export function MealsPage() {
           />
         )}
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <ul className="history-list history-list--loading" aria-busy="true" aria-label="Loading meals">
+            {Array.from({ length: 5 }, (_, i) => (
+              <li key={i} className="panel history-row history-row--skeleton">
+                <Skeleton className="history-skeleton-thumb" />
+                <div className="history-row-body">
+                  <Skeleton className="history-skeleton-title" />
+                  <Skeleton className="history-skeleton-meta" />
+                  <Skeleton lines={2} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : filtered.length === 0 ? (
           <EmptyState
             title={meals.length === 0 ? "No meals yet" : "No matches"}
             description={

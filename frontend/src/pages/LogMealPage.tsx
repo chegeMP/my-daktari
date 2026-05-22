@@ -5,6 +5,7 @@ import { MacroDistribution } from "../components/MacroDistribution";
 import { MealTypeImagePicker } from "../components/MealTypeImagePicker";
 import { PageHero } from "../components/PageHero";
 import { useAuth } from "../context/AuthContext";
+import { useTodayNutrition } from "../context/TodayNutritionContext";
 import { api } from "../lib/api";
 import { compressImageForUpload } from "../lib/compressImage";
 import {
@@ -45,6 +46,7 @@ function applyEstimate(
 
 export function LogMealPage() {
   const { accessToken } = useAuth();
+  const { invalidateTodaySummary } = useTodayNutrition();
   const navigate = useNavigate();
   const [logMode, setLogMode] = useState<LogMode>("photo");
   const [description, setDescription] = useState("");
@@ -256,6 +258,7 @@ export function LogMealPage() {
           notes: mealNotes,
         });
       }
+      invalidateTodaySummary();
       navigate("/", {
         state: {
           mealLogged: {

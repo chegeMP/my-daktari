@@ -169,7 +169,7 @@ Food first. Powders are optional if you cannot meet targets. Choose products wit
 
 Track seven days in My Daktari—most people are low at lunch and heavy at dinner. Shifting protein earlier reduces evening cravings.
 $body$,
-  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c',
+  'https://images.unsplash.com/photo-1484727817374-40f77f9c0e42',
   now() - interval '3 days'
 ),
 (
@@ -279,7 +279,7 @@ Beer, wine, and spirits add calories and often increase appetite. One 500 ml bee
 
 For seven days, log every drink in meal notes. If beverages exceed 200 kcal/day, fix drinks before cutting dinner protein.
 $body$,
-  'https://images.unsplash.com/photo-1495474472287-4d489214ca8e',
+  'https://images.unsplash.com/photo-1556670213-1adba2a72fbc',
   now() - interval '12 days'
 ),
 (
@@ -351,7 +351,7 @@ Take only what your clinician prescribes. Excess iron harms the liver. Food-firs
 
 If fatigue persists despite diet, test for malaria, thyroid issues, sleep apnoea, and depression—calories alone do not explain everything.
 $body$,
-  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c',
+  'https://images.unsplash.com/photo-1540420773420-3366772f4999',
   now() - interval '18 days'
 ),
 (

@@ -17,7 +17,7 @@ export const IMAGES = {
   dinner: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0",
   wellness: "https://images.unsplash.com/photo-1490645935967-10de6ba17061",
   vegetables: "https://images.unsplash.com/photo-1540420773420-3366772f4999",
-  hydration: "https://images.unsplash.com/photo-1495474472287-4d489214ca8e",
+  hydration: "https://images.unsplash.com/photo-1556670213-1adba2a72fbc",
   active: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50e",
 } as const;
 
@@ -122,31 +122,52 @@ export const IDEA_IMAGES = [
   "https://images.unsplash.com/photo-1476224207861-165dfed748b8",
 ] as const;
 
+/** One distinct Unsplash photo per blog slug (no duplicates). */
 export const BLOG_COVERS: Record<string, string> = {
-  "daily-calorie-budget": IMAGES.heroDashboard,
+  "daily-calorie-budget":
+    "https://images.unsplash.com/photo-1490645935967-10de6ba17061",
   "kenyan-meal-portions":
     "https://images.unsplash.com/photo-1555939594-58d7cb561ad1",
-  "smart-snacking": IMAGES.heroBlogs,
-  "protein-on-a-budget": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c",
-  "eating-out-nairobi": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0",
-  "building-balanced-plate": "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe",
-  "hydration-and-tea": "https://images.unsplash.com/photo-1495474472287-4d489214ca8e",
-  "sustainable-weight-loss": IMAGES.heroInsights,
-  "iron-and-energy-kenya": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c",
-  "blood-sugar-everyday": IMAGES.heroProfile,
-  "healthy-breakfast-kenya": IMAGES.breakfast,
-  "fibre-gut-health": IMAGES.heroSetup,
+  "smart-snacking": "https://images.unsplash.com/photo-1606312619070-d48b4c652a52",
+  "protein-on-a-budget":
+    "https://images.unsplash.com/photo-1484727817374-40f77f9c0e42",
+  "eating-out-nairobi":
+    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0",
+  "building-balanced-plate":
+    "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe",
+  "hydration-and-tea": IMAGES.hydration,
+  "sustainable-weight-loss":
+    "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50e",
+  "iron-and-energy-kenya":
+    "https://images.unsplash.com/photo-1540420773420-3366772f4999",
+  "blood-sugar-everyday":
+    "https://images.unsplash.com/photo-1498837167922-ddd27525fac3",
+  "healthy-breakfast-kenya":
+    "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666",
+  "fibre-gut-health":
+    "https://images.unsplash.com/photo-1511690745158-f978e9202592",
 };
 
-/** Unsplash IDs that 404 — ignore stale DB values so fallbacks apply. */
-const BROKEN_UNSPLASH_IDS = ["photo-1604329760661-e71dc83f1266"];
+/** Unique pool for error fallbacks (same URLs as BLOG_COVERS). */
+export const BLOG_COVER_POOL = [...new Set(Object.values(BLOG_COVERS))];
 
-export function blogCoverUrl(slug: string, dbUrl: string | null): string {
-  const candidate = dbUrl || BLOG_COVERS[slug] || IMAGES.heroBlogs;
-  if (BROKEN_UNSPLASH_IDS.some((id) => candidate.includes(id))) {
-    return BLOG_COVERS[slug] || IMAGES.heroBlogs;
-  }
-  return candidate;
+/** Unsplash IDs that 404 — ignore stale DB values so fallbacks apply. */
+const BROKEN_UNSPLASH_IDS = [
+  "photo-1604329760661-e71dc83f1266",
+  "photo-1495474472287-4d489214ca8e",
+];
+
+function isBrokenCoverUrl(url: string | null | undefined): boolean {
+  if (!url) return true;
+  return BROKEN_UNSPLASH_IDS.some((id) => url.includes(id));
+}
+
+/** Prefer curated per-slug covers; DB URLs only when we have no local mapping. */
+export function blogCoverUrl(slug: string, dbUrl: string | null, index = 0): string {
+  const mapped = BLOG_COVERS[slug];
+  if (mapped) return mapped;
+  if (dbUrl && !isBrokenCoverUrl(dbUrl)) return dbUrl;
+  return BLOG_COVER_POOL[index % BLOG_COVER_POOL.length] ?? IMAGES.heroBlogs;
 }
 
 export function mealImageUrl(meal: { image_url: string | null }, index = 0): string {

@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { SettingsSection } from "../components/SettingsSection";
 import { useAuth } from "../context/AuthContext";
 import { useProfile } from "../context/ProfileContext";
@@ -55,6 +56,8 @@ export function ProfilePage() {
   const [macroSplit, setMacroSplit] = useState<MacroSplit>(userSettings.macroSplit);
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -164,9 +167,15 @@ export function ProfilePage() {
     }
   }
 
-  async function handleSignOut() {
-    await signOut();
-    navigate("/login");
+  async function confirmSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/login");
+    } finally {
+      setSigningOut(false);
+      setSignOutOpen(false);
+    }
   }
 
   if (profileLoading && !profile) return <div className="loading">Loading settings…</div>;
@@ -218,7 +227,7 @@ export function ProfilePage() {
             <button
               type="button"
               className="btn btn-ghost settings-signout"
-              onClick={() => handleSignOut()}
+              onClick={() => setSignOutOpen(true)}
             >
               Sign out
             </button>
@@ -369,6 +378,17 @@ export function ProfilePage() {
           </button>
         </form>
       </div>
+
+      <ConfirmDialog
+        open={signOutOpen}
+        title="Sign out?"
+        description="You will need to sign in again to access your meals and dashboard."
+        confirmLabel="Sign out"
+        cancelLabel="Stay signed in"
+        busy={signingOut}
+        onConfirm={confirmSignOut}
+        onCancel={() => setSignOutOpen(false)}
+      />
     </div>
   );
 }

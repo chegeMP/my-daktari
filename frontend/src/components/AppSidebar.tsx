@@ -1,4 +1,6 @@
-import { Link, NavLink } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { useAuth } from "../context/AuthContext";
 import { useDisplayName } from "../context/ProfileContext";
 import { useTheme } from "../context/ThemeContext";
@@ -18,10 +20,7 @@ const PRIMARY_NAV = [
   { to: "/blogs", icon: "blogs" as const, label: "Blogs" },
 ] as const;
 
-const SECONDARY_NAV = [
-  { to: "/blogs", icon: "blogs" as const, label: "Guides" },
-  { to: "/profile", icon: "settings" as const, label: "Settings" },
-] as const;
+const SECONDARY_NAV = [{ to: "/profile", icon: "settings" as const, label: "Settings" }] as const;
 
 function userInitials(name: string, email: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -38,9 +37,23 @@ export function AppSidebar({
   onToggleCollapsed: () => void;
 }) {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const displayName = useDisplayName();
   const email = user?.email ?? "";
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function confirmSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/login");
+    } finally {
+      setSigningOut(false);
+      setSignOutOpen(false);
+    }
+  }
 
   return (
     <aside className={`sidebar${collapsed ? " sidebar--collapsed" : ""}`} id="app-sidebar">
@@ -112,7 +125,7 @@ export function AppSidebar({
           <button
             type="button"
             className="sidebar-user__logout"
-            onClick={() => signOut()}
+            onClick={() => setSignOutOpen(true)}
             aria-label="Sign out"
             title="Sign out"
           >
@@ -120,6 +133,17 @@ export function AppSidebar({
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={signOutOpen}
+        title="Sign out?"
+        description="You will need to sign in again to access your meals and dashboard."
+        confirmLabel="Sign out"
+        cancelLabel="Stay signed in"
+        busy={signingOut}
+        onConfirm={confirmSignOut}
+        onCancel={() => setSignOutOpen(false)}
+      />
     </aside>
   );
 }

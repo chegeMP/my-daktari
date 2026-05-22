@@ -15,7 +15,8 @@ import type { Profile } from "../types";
 interface ProfileContextValue {
   profile: Profile | null;
   loading: boolean;
-  refreshProfile: () => Promise<void>;
+  refreshProfile: (force?: boolean) => Promise<void>;
+  invalidateProfile: () => void;
   updateProfile: (data: Partial<Profile>) => Promise<Profile>;
 }
 
@@ -26,25 +27,39 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const refreshProfile = useCallback(async () => {
+  const invalidateProfile = useCallback(() => {
+    setProfile(null);
+  }, []);
+
+  const refreshProfile = useCallback(
+    async (force = false) => {
+      if (!accessToken) {
+        setProfile(null);
+        return;
+      }
+      if (!force && profile !== null) return;
+
+      setLoading(true);
+      try {
+        const p = await api.getProfile(accessToken);
+        setProfile(p);
+      } catch {
+        setProfile(null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [accessToken, profile],
+  );
+
+  useEffect(() => {
     if (!accessToken) {
       setProfile(null);
       return;
     }
-    setLoading(true);
-    try {
-      const p = await api.getProfile(accessToken);
-      setProfile(p);
-    } catch {
-      setProfile(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [accessToken]);
-
-  useEffect(() => {
-    refreshProfile();
-  }, [refreshProfile]);
+    if (profile !== null) return;
+    void refreshProfile();
+  }, [accessToken, profile, refreshProfile]);
 
   const updateProfile = useCallback(
     async (data: Partial<Profile>) => {
@@ -66,8 +81,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ profile, loading, refreshProfile, updateProfile }),
-    [profile, loading, refreshProfile, updateProfile],
+    () => ({ profile, loading, refreshProfile, invalidateProfile, updateProfile }),
+    [profile, loading, refreshProfile, invalidateProfile, updateProfile],
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
