@@ -1,0 +1,29 @@
+#!/bin/sh
+# Blocks committing env files and common secret artifacts.
+# Enable once: git config core.hooksPath .githooks
+
+set -e
+
+blocked_patterns='^\.env$|^\.env\.|/\.env$|/\.env\.|\.pem$|\.key$|credentials\.json$|secrets\.json$|/secrets/'
+
+while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  case "$file" in
+    .env.example|frontend/.env.example) continue ;;
+  esac
+  if echo "$file" | grep -Eq "$blocked_patterns"; then
+    echo "pre-commit: refused to commit secret file: $file"
+    echo "Add real keys only in .env / frontend/.env (both are gitignored)."
+    exit 1
+  fi
+done <<EOF
+$(git diff --cached --name-only --diff-filter=ACMR)
+EOF
+
+# Reject staged content that looks like live API keys
+if git diff --cached -U0 | grep -Eq '^(\\+).*\\b(gsk_[A-Za-z0-9]{20,}|SUPABASE_SERVICE_ROLE_KEY=[^y][^o][^u])'; then
+  echo "pre-commit: possible API key detected in staged diff. Remove secrets before committing."
+  exit 1
+fi
+
+exit 0

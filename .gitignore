@@ -1,0 +1,63 @@
+# --- Secrets & environment (never commit real keys) ---
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Local overrides (Vite, Next, etc.)
+*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Keys, certs, credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+credentials.json
+secrets.json
+secrets/
+.secrets/
+
+# Supabase CLI local state (can contain project refs / tokens)
+supabase/.branches/
+supabase/.temp/
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# --- Node / frontend ---
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# --- App runtime ---
+uploads/
+
+# --- OS & editors ---
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/settings.json
+
+# Cursor / local tooling (may reference paths or tokens)
+.cursor/

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="My Daktari">
+  <defs>
+    <linearGradient id="md-bg-d" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3dd68a"/>
+      <stop offset="0.5" stop-color="#2db872"/>
+      <stop offset="1" stop-color="#1b8a5a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#md-bg-d)"/>
+  <path d="M32 14c-7.5 3-7.5 9.2 0 11.8 7.5-2.6 7.5-8.8 0-11.8z" fill="#0f1613"/>
+  <path d="M32 25.8V34" stroke="#0f1613" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M27.5 28.5h9M32 24v9" stroke="#0f1613" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M15 40.5c0-8.8 7.6-15.5 17-15.5s17 6.7 17 15.5" stroke="#0f1613" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21 40.5h22" stroke="#1a3328" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+</svg>

@@ -1,0 +1,52 @@
+/* Design tokens — spacing, type, motion, focus (UI best practices) */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.75rem;
+
+  --leading-tight: 1.3;
+  --leading-normal: 1.5;
+
+  /* Windows → Segoe UI; macOS/iOS → San Francisco; sensible fallbacks */
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system,
+    BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Cascadia Code", "Segoe UI Mono",
+    Consolas, "Liberation Mono", monospace;
+  --tracking-tight: -0.02em;
+
+  --content-max: 72rem;
+  --readable-max: 42rem;
+
+  --focus-ring: 0 0 0 3px rgba(27, 138, 90, 0.45);
+  --touch-min: 44px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+}
+
+[data-theme="dark"] {
+  --focus-ring: 0 0 0 3px rgba(45, 184, 114, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
